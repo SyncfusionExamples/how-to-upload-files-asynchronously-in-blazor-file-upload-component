@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Http.Headers;
@@ -12,9 +12,9 @@ namespace UploadFiles.Data
     [Route("api/[controller]")]
     public class SampleDataController : ControllerBase
     {
-        private Microsoft.AspNetCore.Hosting.IHostingEnvironment hostingEnv;
+        private IWebHostEnvironment hostingEnv;
        
-        public SampleDataController(Microsoft.AspNetCore.Hosting.IHostingEnvironment env)
+        public SampleDataController(IWebHostEnvironment env)
         {
             this.hostingEnv = env;
         }
@@ -28,7 +28,7 @@ namespace UploadFiles.Data
                     if (UploadFiles != null)
                     {
                         var filename = ContentDispositionHeaderValue.Parse(file.ContentDisposition).FileName.Trim('"');
-                        filename = hostingEnv.WebRootPath + $@"\{filename}";
+                        filename = Path.Combine(hostingEnv.WebRootPath, Path.GetFileName(filename));
                         if (!System.IO.File.Exists(filename))
                         {
                             using (FileStream fs = System.IO.File.Create(filename))
@@ -62,7 +62,7 @@ namespace UploadFiles.Data
             {
                 var fileName = UploadFiles;
                 var filePath = Path.Combine(hostingEnv.WebRootPath);
-                var fileSavePath = filePath + "\\" + fileName;
+                var fileSavePath = Path.Combine(filePath, Path.GetFileName(fileName));
                 if (System.IO.File.Exists(fileSavePath))
                 {
                     System.IO.File.Delete(fileSavePath);
